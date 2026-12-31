@@ -23,7 +23,7 @@ actor OpenSubtitles {
     private(set) var lastLoginError: String?
 
     /// Registered consumer name stays "Marquee"; the version follows the build
-    private let userAgent = "Marquee v" + appVersion
+    private let userAgent = appName + " v" + appVersion
 
     func configure(apiKey: String, username: String, password: String) {
         let changed = apiKey != self.apiKey || username != self.username || password != self.password

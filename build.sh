@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 # Options: --no-install (leave /Applications alone), --dmg (also make a disk image and archive this version)
 # --bundle-ffmpeg: experimental, builds ffmpeg into the app (not working yet; users set it up in the Setup Assistant)
 # The app's name as people see it (Finder, Dock, menu bar, About, the disk image). Change it here only:
-# the bundle ID, settings, saved keys and log folders stay "Marquee" inside, so nothing is lost on a rename.
+# the bundle ID, settings, saved keys and log folders keep their original internal names, so nothing is lost on a rename.
 APP_NAME="NeatFlix"
 FILE_NAME=$(echo "$APP_NAME" | tr -cs 'A-Za-z0-9.' '-' | sed 's/-*$//')    # safe version of the name for file names
 NO_INSTALL=0; MAKE_DMG=0; BUNDLE_FFMPEG=0; ARCH_NOTE="Runs on Apple Silicon and Intel Macs."
@@ -26,7 +26,7 @@ if ! swift build -c release; then
     rm -rf .build
     swift build -c release
 fi
-BIN=".build/release/Marquee"
+BIN=".build/release/NeatFlix"
 
 # --dmg builds for both Apple Silicon and Intel Macs so any tester can run it (falls back to this Mac's type if that fails)
 if [ "$MAKE_DMG" = 1 ]; then
@@ -37,10 +37,10 @@ if [ "$MAKE_DMG" = 1 ]; then
     mkdir -p .build
     if swift build -c release --arch arm64 > "$UNI_LOG" 2>&1 \
        && swift build -c release --arch x86_64 >> "$UNI_LOG" 2>&1 \
-       && ARM_BIN=$(swift build -c release --arch arm64 --show-bin-path)/Marquee \
-       && X86_BIN=$(swift build -c release --arch x86_64 --show-bin-path)/Marquee \
-       && lipo -create "$ARM_BIN" "$X86_BIN" -output .build/Marquee-universal >> "$UNI_LOG" 2>&1; then
-        BIN=".build/Marquee-universal"
+       && ARM_BIN=$(swift build -c release --arch arm64 --show-bin-path)/NeatFlix \
+       && X86_BIN=$(swift build -c release --arch x86_64 --show-bin-path)/NeatFlix \
+       && lipo -create "$ARM_BIN" "$X86_BIN" -output .build/NeatFlix-universal >> "$UNI_LOG" 2>&1; then
+        BIN=".build/NeatFlix-universal"
         echo "Universal build OK ($(lipo -archs "$BIN"))."
     else
         echo "Universal build failed; the disk image will only run on $(uname -m) Macs."
@@ -53,7 +53,7 @@ fi
 APP="$APP_NAME.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/Marquee"
+cp "$BIN" "$APP/Contents/MacOS/NeatFlix"
 cp "Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
@@ -61,10 +61,10 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleExecutable</key><string>Marquee</string>
+    <key>CFBundleExecutable</key><string>NeatFlix</string>
     <key>CFBundleIdentifier</key><string>com.steveo.marquee</string>
-    <key>CFBundleName</key><string>Marquee</string>
-    <key>CFBundleDisplayName</key><string>Marquee</string>
+    <key>CFBundleName</key><string>NeatFlix</string>
+    <key>CFBundleDisplayName</key><string>NeatFlix</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.4</string>
@@ -73,7 +73,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
     <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
-    <!-- Lets Marquee appear in Finder's "Open With" for videos (as an alternate, never the default player)
+    <!-- Lets the app appear in Finder's "Open With" for videos (as an alternate, never the default player)
          and accept files or folders dropped on its Dock icon -->
     <key>CFBundleDocumentTypes</key>
     <array>
@@ -143,14 +143,14 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-# Build number = build date and time, shown in About Marquee and in log reports, so a report says exactly which build made it
+# Build number = build date and time, shown in About and in log reports, so a report says exactly which build made it
 BUILD_NO=$(date +%Y%m%d.%H%M)
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NO" "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleName $APP_NAME" -c "Set :CFBundleDisplayName $APP_NAME" "$APP/Contents/Info.plist"
 echo "$APP_NAME 1.4 (build $BUILD_NO)"
 
 # --dmg: put ffmpeg and ffprobe inside the app (Contents/Helpers) so there's nothing to install.
-# They're compiled once from the official ffmpeg.org source as an LGPL build (no GPL parts: Marquee
+# They're compiled once from the official ffmpeg.org source as an LGPL build (no GPL parts: the app
 # never re-encodes video, and ffmpeg's own AAC/E-AC3 encoders are LGPL), for Apple Silicon and Intel,
 # then cached in ~/Library/Caches/Marquee-build/ffmpeg/<version>/ so later builds reuse them.
 # Set FFMPEG_VERSION=9.1 (etc.) to pin a version; otherwise the newest release is used.
@@ -222,7 +222,7 @@ if [ "$BUNDLE_FFMPEG" = 1 ]; then
             chmod 755 "$APP/Contents/Helpers/ffmpeg" "$APP/Contents/Helpers/ffprobe"
             cp "$FF_DIR/LICENSE.txt" "$APP/Contents/Resources/ffmpeg-LICENSE.txt"
             cat > "$APP/Contents/Resources/ffmpeg-NOTICE.txt" <<NOTICE
-Marquee includes ffmpeg $FFV and ffprobe $FFV from the FFmpeg project (https://ffmpeg.org),
+$APP_NAME includes ffmpeg $FFV and ffprobe $FFV from the FFmpeg project (https://ffmpeg.org),
 licensed under the GNU Lesser General Public License 2.1 (ffmpeg-LICENSE.txt).
 Unmodified source: https://ffmpeg.org/releases/ffmpeg-$FFV.tar.xz
 Built with: $(cat "$FF_DIR/CONFIGURE.txt")
@@ -232,7 +232,7 @@ NOTICE
             echo "ffmpeg $FFV included in the app."
         fi
     else
-        echo "Couldn't build ffmpeg, so the disk image won't include it (Marquee offers its one-click install instead)."
+        echo "Couldn't build ffmpeg, so the disk image won't include it (the app offers its one-click install instead)."
     fi
 fi
 
@@ -290,7 +290,7 @@ rm -f "$IDS_FILE"
 echo ""
 echo "Built: $(pwd)/$APP"
 # Built-in checks (file-name parsing, language codes, transcode sizes). A failure is reported, not fatal.
-"$APP/Contents/MacOS/Marquee" --self-test &
+"$APP/Contents/MacOS/NeatFlix" --self-test &
 TEST_PID=$!
 ( sleep 20; kill "$TEST_PID" 2>/dev/null ) &
 KILLER_PID=$!
@@ -301,7 +301,7 @@ if ! command -v ffmpeg >/dev/null 2>&1 && [ ! -x /opt/homebrew/bin/ffmpeg ]; the
     echo "Note: ffmpeg isn't installed yet. Run: brew install ffmpeg"
 fi
 
-# --dmg: a drag-to-Applications disk image, plus an archive of this exact version in ~/Documents/App Archive/Marquee/
+# --dmg: a drag-to-Applications disk image, plus an archive of this exact version in ~/Documents/App Archive/<app name>/
 if [ "$MAKE_DMG" = 1 ]; then
     VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
     ARCHIVE="$HOME/Documents/App Archive/$APP_NAME/$VERSION (build $BUILD_NO)"

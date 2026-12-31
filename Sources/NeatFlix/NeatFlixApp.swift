@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model?.replyToQuit() ?? .terminateNow
     }
 
-    /// Finder "Open With", double-click (if Marquee is the default) and drops on the Dock icon
+    /// Finder "Open With", double-click (if the app is the default) and drops on the Dock icon
     func application(_ application: NSApplication, open urls: [URL]) {
         NSApp.activate(ignoringOtherApps: true)
         if let openHandler { openHandler(urls) } else { pending += urls }
@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct MarqueeApp: App {
+struct NeatFlixApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = AppModel()
     @AppStorage("showAnalysis") private var showAnalysis = true

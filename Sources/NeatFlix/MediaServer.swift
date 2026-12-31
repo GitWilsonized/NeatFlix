@@ -143,7 +143,7 @@ enum MediaServer {
     // MARK: Helpers
 
     private static func jellyfinAuth(_ token: String) -> String {
-        "MediaBrowser Client=\"Marquee\", Device=\"Mac\", DeviceId=\"marquee-mac\", Version=\"\(appVersion)\", Token=\"\(token)\""
+        "MediaBrowser Client=\"\(appName)\", Device=\"Mac\", DeviceId=\"marquee-mac\", Version=\"\(appVersion)\", Token=\"\(token)\""
     }
 
     private static func isLocal(_ u: URL) -> Bool {

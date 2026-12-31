@@ -21,6 +21,7 @@ Dates are build dates. "Remux" always means tracks are copied with no re-encode 
   - Moved to Settings > Library: the Leftovers options. The Logs tab is folded into General, which also shows the total space freed.
   - Files tab (was File Management) has one Extras section: sort, remux to MP4, and what happens to extras left behind.
   - The watch folder's piece-by-piece check is now called the checksum-file check. Ad removal's built-in list is summarised instead of listed.
+- The source code, package and app executable are now named NeatFlix too. Settings, saved keys, logs and the bundle ID keep their original internal names, so nothing needs setting up again. Exported settings files from older versions still import.
 - Header is tidier: the "space freed" chip is gone, and the OpenSubtitles "downloads left today" chip moved to the Subtitles tab next to Languages to Fetch (click it to refresh).
 
 ### Fixed

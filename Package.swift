@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "Marquee",
+    name: "NeatFlix",
     platforms: [.macOS(.v13)],
     targets: [
-        .executableTarget(name: "Marquee", path: "Sources/Marquee")
+        .executableTarget(name: "NeatFlix", path: "Sources/NeatFlix")
     ]
 )

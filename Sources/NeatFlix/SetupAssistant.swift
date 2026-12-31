@@ -405,7 +405,7 @@ extension AppModel {
         let d = UserDefaults.standard
         var values: [String: Any] = [:]
         for k in Set(AppModel.transferKeys) { if let v = d.object(forKey: k) { values[k] = v } }
-        var root: [String: Any] = ["app": "Marquee", "format": 1, "exported": Date(), "values": values]
+        var root: [String: Any] = ["app": appName, "format": 1, "exported": Date(), "values": values]
         if let slots = d.array(forKey: "presets") { root["presets"] = slots }
         do {
             let data = try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
@@ -422,7 +422,7 @@ extension AppModel {
         guard p.runModal() == .OK, let url = p.url else { return }
         guard let data = try? Data(contentsOf: url),
               let root = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-              root["app"] as? String == "Marquee", let values = root["values"] as? [String: Any] else {
+              ["Marquee", "NeatFlix", appName].contains(root["app"] as? String ?? ""), let values = root["values"] as? [String: Any] else {
             status = "That file isn't a \(appName) settings export."
             return
         }
@@ -588,7 +588,7 @@ struct PlayerTile<Logo: View>: View {
     }
 }
 
-/// "Works everywhere" mark: a globe with a play button, in Marquee's blue
+/// "Works everywhere" mark: a globe with a play button, in the app's blue
 struct UniversalLogo: View {
     var body: some View {
         // Scales with its frame: the 60 pt tiles in Settings and the 18 pt toolbar button

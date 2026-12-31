@@ -942,7 +942,7 @@ final class AppModel: ObservableObject {
             return
         }
         if fm.fileExists(atPath: dest.path) {
-            throw NSError(domain: "Marquee", code: 1, userInfo: [NSLocalizedDescriptionKey: "A file with that name exists"])
+            throw NSError(domain: appName, code: 1, userInfo: [NSLocalizedDescriptionKey: "A file with that name exists"])
         }
         try fm.moveItem(at: src, to: dest)
     }
@@ -1191,7 +1191,7 @@ final class AppModel: ObservableObject {
             let dir = AppLog.folder.appendingPathComponent("Reports", isDirectory: true)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd-HHmmss"
-            let url = dir.appendingPathComponent("Marquee-Report-\(f.string(from: Date())).txt")
+            let url = dir.appendingPathComponent("\(appName)-Report-\(f.string(from: Date())).txt")
             do {
                 try r.write(to: url, atomically: true, encoding: .utf8)
                 NSWorkspace.shared.activateFileViewerSelecting([url])
